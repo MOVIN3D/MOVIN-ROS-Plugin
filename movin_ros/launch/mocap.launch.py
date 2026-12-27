@@ -61,7 +61,9 @@ def _declare_arguments(params_file_default: str, urdf_default: str) -> list:
         ('record_dir', '~/movin_recordings', 'Directory of auto-named recordings.'),
         ('record_segment_sec', '600.0',
          'Lossless segment rotation period, seconds; 0 = one file.'),
-        ('preset', 'auto', 'Skeleton preset: auto, movinman or movinman_v3.'),
+        ('preset', 'auto', 'Skeleton preset: auto, movinman, movinman_v3 or movinman_v4. '
+         'Auto selects V3 for the shared V3/V4 layout.'),
+        ('v3_studio_fingers', 'false', 'Fill omitted V3 fingers in TF and RViz.'),
         ('forward_mode', 'isaac_world',
          'coord_equivalent (Unity +Z -> ROS -Y) or isaac_world (Unity +Z -> ROS +X).'),
         ('world_frame', 'world', 'Parent frame of the actor anchors.'),
@@ -125,6 +127,7 @@ def generate_launch_description() -> LaunchDescription:
                 'record_dir': typed('record_dir', str),
                 'record_segment_sec': typed('record_segment_sec', float),
                 'preset': typed('preset', str),
+                'v3_studio_fingers': typed('v3_studio_fingers', bool),
                 'forward_mode': typed('forward_mode', str),
                 'world_frame': typed('world_frame', str),
                 'tf_prefix': typed('tf_prefix', str),

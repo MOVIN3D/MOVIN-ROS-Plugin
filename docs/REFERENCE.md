@@ -37,9 +37,15 @@ throw-away container.
 
 What happens per frame:
 
-- The skeleton preset (`movinman` 51 bodies or `movinman_v3` 54 bodies + `RootBone`) is
-  detected from the bone names of the first frame of each actor (`preset:=auto`), or forced with
-  `preset:=movinman_v3`.
+- `preset:=auto` detects legacy `movinman` (51 bodies) and `movinman_v3` (54 bodies plus
+  `RootBone`) from each actor's bone names. V4 shares the V3 names, so set
+  `preset:=movinman_v4` explicitly. The override applies to every actor on this node.
+- With V4, each available hand gets any missing finger joints in TF and RViz. V3 supports this
+  with `v3_studio_fingers:=true` and otherwise leaves omitted joints absent. Each added joint
+  uses the selected SDK skeleton's local offset and Studio's rest rotation. For example, a
+  25-bone body frame with both hands yields 55 TF edges. Added markers use negative IDs.
+  Received transforms (including identity rotations) take precedence on every frame.
+  The `MocapFrame.bones` array and recorded OSC messages contain only the streamed data.
 - Every actor gets its own id (`actor` sanitized to `[A-Za-z0-9_]`, collisions get a 4-hex-digit
   suffix), a static anchor transform `world -> movin/<actor_id>` on `/tf_static` and one
   `/tf` message per frame carrying all bone edges. Anchors are published once per actor and never
@@ -127,8 +133,10 @@ and looping by default (`replay_loop`). `replay_realtime: false` (parameter, e.g
 replays **as fast as the node can publish and losslessly**: the node pulls up to 8 frames per poll
 from its own frame assembler instead of the SDK replay thread (which would keep only the last 4
 frames of a burst), so converting a take to a bag or checking a file takes seconds, not the
-recording's length. The recording is validated before start (read once) and the preset is taken
-from its first frame; a file without a complete frame (for example a 0-message take) is fatal
+recording's length. The recording is validated before start (read once). Replay uses the same
+preset selection as live mode. `recording_info` infers the layout from bone names, so it reports
+V3 for V4 takes too. Pass `preset:=movinman_v4` when replaying those takes.
+A file without a complete frame (for example a 0-message take) is fatal
 (`contains no complete frame`, exit 1) instead of looping on nothing. With `replay_loop:=false` the
 node logs `replay finished (<n> frames published)`, sets `status.replay_finished` and, with
 `replay_exit_on_end:=true`, exits with code 0. The recording services answer `success: false`
@@ -193,7 +201,9 @@ Notes:
   moves apart from the skeleton in proportion to the distance travelled; this is SDK behaviour and
   is not corrected here.
 - `source_preset:=auto` uses the `preset` field of the incoming `MocapFrame`; legacy 51-body
-  streams therefore retarget as `movinman` without extra configuration.
+  streams therefore retarget as `movinman` without extra configuration. Set `preset:=movinman_v4`
+  on the mocap launch for either G1 model. For a standalone retarget node receiving V4 data
+  without the correct preset field, set `source_preset:=movinman_v4`.
 - `urdf_file` replaces the default `g1_custom_collision_29dof.urdf` (plain URDF read with `cat`,
   no xacro). The bundled URDF's fixed `left/right_toe_joint` origins (`0.1 0 -0.02`) equal the toe
   bodies of the SDK's MuJoCo model, which are the IK targets for `LeftToeBase`/`RightToeBase`, so the
@@ -286,7 +296,8 @@ the string `source_timestamp` and its counter as `frame_idx`.
 | `record` | `''` | `''` off, `auto` auto-named file in `record_dir`, or an explicit path |
 | `record_dir` | `~/movin_recordings` | Directory for auto-named recordings |
 | `record_segment_sec` | `600.0` | Rotate the recording every N seconds; `0` = single file |
-| `preset` | `auto` | `auto`, `movinman`, `movinman_v3` |
+| `preset` | `auto` | `auto`, `movinman`, `movinman_v3`, `movinman_v4` |
+| `v3_studio_fingers` | `false` | Fill omitted V3 fingers in TF and RViz |
 | `forward_mode` | `isaac_world` | `coord_equivalent` or `isaac_world` (see conventions) |
 | `world_frame` | `world` | TF parent of the actor anchors |
 | `tf_prefix` | `movin` | Prefix of actor and bone frames |
@@ -324,7 +335,8 @@ parameters accept integer literals (`-p poll_rate_hz:=60`, `skeleton_offset: [0,
 | `record_dir` | string | `~/movin_recordings` | Auto-name directory |
 | `record_segment_sec` | double | `600.0` | Segment length, `0` = no rotation |
 | `record_stream_type` | string | `movin` | `stream_type` written into the recording |
-| `preset` | string | `auto` | Skeleton preset override |
+| `preset` | string | `auto` | Skeleton preset override, required to select V4 |
+| `v3_studio_fingers` | bool | `false` | Fill omitted V3 fingers in TF and RViz |
 | `poll_rate_hz` | double | `120.0` | Poll timer rate |
 | `publish_every_frame` | bool | `true` | Drain vs. latest-only delivery |
 | `actor_filter` | string | `''` | Publish only this actor |

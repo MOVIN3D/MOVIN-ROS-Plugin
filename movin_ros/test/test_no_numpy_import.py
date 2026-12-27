@@ -15,7 +15,7 @@ import movin_sdk_python
 import pytest
 
 CORE_MODULES = ('movin_ros.convert', 'movin_ros.frame_source', 'movin_ros.recording',
-                'movin_ros.recording_info')
+                'movin_ros.recording_info', 'movin_ros.fingers')
 FORBIDDEN = ('numpy', 'scipy', 'mujoco', 'mink', 'rclpy')
 
 _PROBE = """

@@ -143,7 +143,7 @@ class RetargetNode(Node):
                 dynamic=True)
         declare('source_preset', 'auto',
                 'Source skeleton preset: auto (from the MocapFrame.preset field), '
-                'movinman or movinman_v3.')
+                'movinman, movinman_v3 or movinman_v4.')
         declare('forward_mode', 'isaac_world',
                 'Must match mocap_node: coord_equivalent (Unity +Z -> ROS -Y) or '
                 'isaac_world (Unity +Z -> ROS +X, REP-103).')

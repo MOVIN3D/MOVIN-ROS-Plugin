@@ -62,7 +62,7 @@ def generate_launch_description() -> LaunchDescription:
                         'standing height in meters (body scale = 1.8 / human_height).'),
         DeclareLaunchArgument(
             'source_preset', default_value='auto',
-            description='Source skeleton preset: auto (from the message), movinman, movinman_v3.'),
+            description='Source preset: auto (from message), movinman, movinman_v3, movinman_v4.'),
         DeclareLaunchArgument(
             'forward_mode', default_value='isaac_world',
             description='coord_equivalent or isaac_world; must match mocap_node.'),

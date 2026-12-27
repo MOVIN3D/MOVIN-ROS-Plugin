@@ -9,6 +9,6 @@ string actor                  # actor name as streamed by MOVIN Studio
 string actor_frame            # TF frame of this actor's anchor, e.g. "movin/MOVINMan"
 int32 frame_idx               # MOVIN Studio frame index (OSC int32)
 string source_timestamp       # MOVIN Studio timestamp string, e.g. "2026-09-09 20:22:18.345"
-string preset                 # detected skeleton preset: "movinman", "movinman_v3" or ""
+string preset                 # selected preset: "movinman", "movinman_v3", "movinman_v4" or ""
 uint8 convention              # always CONVENTION_UNITY_LH_YUP
 Bone[] bones

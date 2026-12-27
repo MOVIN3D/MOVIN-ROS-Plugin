@@ -184,6 +184,8 @@ def test_check_convention():
 # ---------------------------------------------------------------------------
 
 def test_resolve_source_preset():
+    assert core.resolve_source_preset('auto', 'movinman_v4') == 'movinman_v4'
+    assert core.resolve_source_preset('movinman_v4', 'movinman_v3') == 'movinman_v4'
     assert core.resolve_source_preset('movinman', 'movinman_v3') == 'movinman'
     assert core.resolve_source_preset('auto', 'movinman') == 'movinman'
     assert core.resolve_source_preset('', 'movinman_v3') == 'movinman_v3'
@@ -463,6 +465,18 @@ def test_run_retarget_on_live_fixture(retargeter):
 
     again = core.run_retarget(retargeter, bones, offset_to_ground=True)
     assert len(again.joint_positions) == 29
+
+
+@pytest.mark.parametrize('robot,dofs', [('unitree_g1', 29), ('unitree_g1_with_hands', 43)])
+def test_v4_body_only_retarget(retargeter, robot, dofs):
+    """Exercise both G1 models with the shared body layout and no streamed fingers."""
+    bones = [b for b in _fixture_frame()['bones']
+             if not ('Hand' in b['bone_name'] and b['bone_name'][-1].isdigit())]
+    assert len(bones) == 25
+    solver = core.create_retargeter(robot, 'auto', 'movinman_v4')
+    result = core.run_retarget(solver, bones)
+    assert len(result.joint_positions) == dofs
+    assert all(math.isfinite(v) for v in result.joint_positions)
 
 
 def test_run_retarget_reports_missing_bones(retargeter):

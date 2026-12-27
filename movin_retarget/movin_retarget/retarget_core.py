@@ -22,7 +22,7 @@ import time
 from typing import NamedTuple
 
 ROBOT_TYPES = ('unitree_g1', 'unitree_g1_with_hands')
-SOURCE_PRESETS = ('auto', 'movinman', 'movinman_v3')
+SOURCE_PRESETS = ('auto', 'movinman', 'movinman_v3', 'movinman_v4')
 DEFAULT_SOURCE_PRESET = 'movinman_v3'
 FORWARD_MODES = ('coord_equivalent', 'isaac_world')
 # human_height value that lets the SDK Retargeter size the actor from the streamed bones.

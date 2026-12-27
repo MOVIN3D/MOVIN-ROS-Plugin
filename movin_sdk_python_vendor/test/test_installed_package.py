@@ -57,7 +57,7 @@ def test_preset_assets_resolve_inside_the_install_tree(installed):
         'import json\n'
         'from movin_sdk_python.utils.skeleton_presets import get_preset\n'
         'paths = []\n'
-        'for name in ("movinman", "movinman_v3"):\n'
+        'for name in ("movinman", "movinman_v3", "movinman_v4"):\n'
         '    preset = get_preset(name)\n'
         '    paths += [preset.mjcf_path, preset.mesh_npz_path]\n'
         'print(json.dumps(paths))\n'
@@ -67,7 +67,7 @@ def test_preset_assets_resolve_inside_the_install_tree(installed):
     out = subprocess.run([sys.executable, '-c', code], env=env, cwd=site_packages, check=True,
                          capture_output=True, text=True).stdout
     paths = json.loads(out.strip().splitlines()[-1])
-    assert len(paths) == 4
+    assert len(paths) == 6
     for path in paths:
         assert path is not None and os.path.isfile(path), path
     # A copied install resolves into the install tree; a --symlink-install one may point back

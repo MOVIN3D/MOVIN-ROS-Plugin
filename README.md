@@ -43,6 +43,9 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
+For an existing checkout, run `git submodule update --init --recursive` in MOVIN-ROS-Plugin
+after pulling, then rebuild the workspace and source its setup file to install the V4 assets.
+
 Docker (no ROS on the host): `docker/dev.sh` builds `movin-ros-dev:<distro>` on first use and runs
 commands in it with the host network, as your user, keeping build products out of the repository.
 
@@ -77,9 +80,24 @@ ros2 topic echo /movin/status          # receiving, receive_rate_hz, frames_drop
 ros2 run tf2_tools view_frames         # world -> movin/<actor> -> movin/<actor>/Hips -> ...
 ```
 
-The skeleton preset (`movinman`, `movinman_v3`) is detected from the first frame of each actor.
 All assembled frames are published (`publish_every_frame`), and `frame_idx` gaps are counted in
 `status.frames_dropped`.
+
+### MOVINMan V4 and V3
+
+**Select V4 explicitly for live streams and replay.** V3 and V4 use the same OSC bone names.
+The default `preset:=auto` keeps selecting V3 for that layout and `movinman` for legacy actors.
+
+```bash
+ros2 launch movin_ros mocap.launch.py preset:=movinman_v4 publish_markers:=true rviz:=true
+ros2 launch movin_ros mocap.launch.py preset:=movinman_v3 v3_studio_fingers:=true
+```
+
+When Studio omits fingers, V4 fills missing joints in TF and RViz with the Studio rest pose.
+V3 leaves them absent by default. Enable `v3_studio_fingers` to fill them on V3 as well.
+Received joint transforms always take priority. The bones in `MocapFrame` and OSC recordings
+stay unchanged. Adding `robot:=unitree_g1` forwards the selected preset to the retargeter
+through `MocapFrame.preset`.
 
 ## Record
 
@@ -192,7 +210,8 @@ are node parameters; the full list with types is in [docs/REFERENCE.md](docs/REF
 | `replay_loop` / `replay_exit_on_end` | `true` / `false` | loop, or exit 0 when a single pass ends |
 | `record` | `''` | `''` off, `auto`, or an explicit path |
 | `record_dir` / `record_segment_sec` | `~/movin_recordings` / `600.0` | auto-name directory, segment length (`0` = one file) |
-| `preset` | `auto` | `auto`, `movinman`, `movinman_v3` |
+| `preset` | `auto` | `auto`, `movinman`, `movinman_v3`, `movinman_v4` |
+| `v3_studio_fingers` | `false` | Fill omitted V3 fingers in TF and RViz |
 | `forward_mode` | `isaac_world` | `isaac_world` or `coord_equivalent` |
 | `world_frame` / `tf_prefix` | `world` / `movin` | TF names |
 | `publish_markers` | `false` | skeleton markers for RViz |

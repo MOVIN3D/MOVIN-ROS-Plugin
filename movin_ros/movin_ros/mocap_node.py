@@ -27,7 +27,7 @@ import time
 from geometry_msgs.msg import Quaternion, TransformStamped, Vector3
 from movin_msgs.msg import Bone, MocapFrame, MocapStatus
 from movin_msgs.srv import StartRecording, StopRecording
-from movin_ros import convert, frame_source, markers, recording
+from movin_ros import convert, fingers, frame_source, markers, recording
 import movin_sdk_python
 from movin_sdk_python import MovinSession
 from rcl_interfaces.msg import ParameterDescriptor
@@ -46,7 +46,7 @@ NODE_NAME = 'mocap_node'
 # logger name (a bare ``ros2 run`` node is logged as ``mocap_node``), else rcl would
 # route it to that node's already destroyed rosout publisher.
 PROCESS_LOGGER_NAME = 'mocap_node.process'
-PRESET_CHOICES = ('auto', 'movinman', 'movinman_v3')
+PRESET_CHOICES = ('auto', 'movinman', 'movinman_v3', 'movinman_v4')
 STREAM_TYPES = ('movin', 'nova', 'auto')
 WARN_THROTTLE_SEC = 2.0
 STATUS_PERIOD_SEC = 1.0
@@ -266,6 +266,8 @@ class FramePublisherSink:
         self.gaps.update(actor, int(frame['frame_idx']))
 
         edges = convert.local_edges(bones)
+        if node.publish_tf:
+            fingers.add_missing_fingers(edges, info['preset'], node.v3_studio_fingers)
         anchor = convert.anchor_frame(node.tf_prefix, actor_id)
         if node.publish_frame:
             node.frame_pub.publish(
@@ -453,7 +455,10 @@ class MocapNode(Node):
         declare('record_stream_type', 'movin',
                 'stream_type written into recordings: movin, nova or auto.')
         declare('preset', 'auto',
-                'Skeleton preset: auto (detected from the bone names), movinman or movinman_v3.')
+                'Skeleton preset: auto, movinman, movinman_v3 or movinman_v4. '
+                'Auto selects V3 for the shared V3/V4 layout.')
+        declare('v3_studio_fingers', False,
+                'Fill missing V3 finger joints in TF and markers with the Studio rest pose.')
         declare('poll_rate_hz', 120.0, 'Rate of the receiver polling timer; the SDK queues at '
                 'most 4 frames, so keep it above 4x the stream frame rate.')
         declare('publish_every_frame', True, 'true = drain every assembled frame from the SDK '
@@ -512,6 +517,7 @@ class MocapNode(Node):
                 f'unknown record_stream_type {self.record_stream_type!r}; '
                 f'expected one of {STREAM_TYPES}')
         self.preset = text('preset')
+        self.v3_studio_fingers = flag('v3_studio_fingers')
         if self.preset not in PRESET_CHOICES:
             raise ValueError(f'unknown preset {self.preset!r}; expected one of {PRESET_CHOICES}')
         self.poll_rate_hz = number('poll_rate_hz', 0.0, strict=True)
@@ -624,7 +630,7 @@ class MocapNode(Node):
             raise ValueError(
                 f'{self.recording} contains no complete frame ({info["num_messages"]} messages); '
                 'nothing to replay')
-        preset = frame_source.detect_preset(frame)
+        preset = self.preset if self.preset != 'auto' else frame_source.detect_preset(frame)
         self.get_logger().info(
             f'first recorded frame: actor {frame.get("actor")!r}, {len(frame["bones"])} bones, '
             f'preset {preset or "unknown"}')

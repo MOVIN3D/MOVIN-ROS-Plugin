@@ -22,7 +22,8 @@
     record_stream_type: movin      # stream_type stored in the recording (movin | nova | auto)
 
     # --------------------------------------------------------------- skeleton
-    preset: auto                   # auto | movinman | movinman_v3
+    preset: auto                   # auto | movinman | movinman_v3 | movinman_v4 (select V4 explicitly)
+    v3_studio_fingers: false       # Fill omitted V3 finger joints in TF and RViz
     poll_rate_hz: 120.0            # receiver polling rate (>= 15 Hz keeps the SDK 4-frame queue lossless)
     publish_every_frame: true      # true = drain every assembled frame, false = latest frame only
     actor_filter: ""               # publish only this actor ("" = all actors)
